@@ -1047,7 +1047,7 @@ const PICKS = [];
 // Holes from 35 on are checked against the game's own physics so an ace is always possible (tools/ace_audit.py).
 // Where the random draw made one impossible (too long for a 5 iron, a green too firm to roll in on, a pin nothing can reach)
 // the entry below swaps in the nearest condition / wind / pin that works. Key: hole number, or "hole.sub" for weekend holes 2 and 3.
-const ACE_FIX = {35:{'pin': 'front'}, '36.1':{'cond': 'normal'}, 41:{'cond': 'soft'}, '43.1':{'pin': 'middle'}, 49:{'pin': 'middle'}, '50.2':{'wind': 'calm'}, 54:{'cond': 'soft'}, 55:{'pin': 'middle'}, '58.2':{'pin': 'middle'}, 63:{'cond': 'normal', 'pin': 'middle'}, 64:{'wind': 'calm'}, '64.2':{'pin': 'middle'}, 67:{'wind': 'steady'}, 69:{'wind': 'calm'}, 70:{'cond': 'normal', 'pin': 'middle'}, 71:{'pin': 'middle'}, 75:{'wind': 'calm'}, 76:{'wind': 'calm'}, 77:{'pin': 'middle'}, '78.2':{'wind': 'calm'}, 82:{'cond': 'normal'}, 83:{'pin': 'back'}, 84:{'cond': 'soft', 'pin': 'middle'}, 85:{'wind': 'calm'}, '85.2':{'pin': 'middle'}, 91:{'cond': 'soft', 'pin': 'middle'}, 92:{'pin': 'middle'}, 95:{'pin': 'middle'}, 98:{'wind': 'calm'}, '99.1':{'wind': 'steady'}};
+const ACE_FIX = {35:{'pin': 'front'}, '36.1':{'cond': 'normal'}, 41:{'cond': 'soft', 'wind': 'steady', 'pin': 'front'}, '43.1':{'cond': 'soft', 'wind': 'calm', 'pin': 'front'}, 49:{'cond': 'normal', 'wind': 'calm', 'pin': 'back'}, '50.2':{'cond': 'longrough', 'wind': 'steady', 'pin': 'back'}, 52:{'cond': 'firm', 'wind': 'steady', 'pin': 'front'}, 54:{'cond': 'soft', 'wind': 'steady', 'pin': 'front'}, 55:{'cond': 'normal', 'wind': 'steady', 'pin': 'middle'}, '58.2':{'cond': 'normal', 'wind': 'steady', 'pin': 'middle'}, 60:{'cond': 'normal', 'wind': 'calm', 'pin': 'front'}, 63:{'cond': 'normal', 'wind': 'downwind', 'pin': 'middle'}, 64:{'cond': 'firm', 'wind': 'calm', 'pin': 'back'}, '64.2':{'cond': 'longrough', 'wind': 'steady', 'pin': 'middle'}, 67:{'cond': 'normal', 'wind': 'steady', 'pin': 'front'}, 69:{'cond': 'longrough', 'wind': 'calm', 'pin': 'tucked'}, 70:{'cond': 'normal', 'wind': 'calm', 'pin': 'tucked'}, 71:{'cond': 'longrough', 'wind': 'calm', 'pin': 'middle'}, 75:{'cond': 'firm', 'wind': 'calm', 'pin': 'back'}, 76:{'cond': 'firm', 'wind': 'calm', 'pin': 'back'}, 77:{'cond': 'longrough', 'wind': 'calm', 'pin': 'back'}, '78.2':{'cond': 'soft', 'wind': 'downwind', 'pin': 'front'}, 82:{'cond': 'normal', 'wind': 'steady', 'pin': 'back'}, 83:{'cond': 'firm', 'wind': 'steady', 'pin': 'back'}, 84:{'cond': 'soft', 'wind': 'downwind', 'pin': 'middle'}, 85:{'cond': 'longrough', 'wind': 'calm', 'pin': 'back'}, '85.2':{'cond': 'normal', 'wind': 'steady', 'pin': 'middle'}, 89:{'cond': 'normal', 'wind': 'steady', 'pin': 'tucked'}, 91:{'cond': 'normal', 'wind': 'swirling', 'pin': 'middle'}, 92:{'cond': 'soft', 'wind': 'downwind', 'pin': 'front'}, '92.2':{'cond': 'firm', 'wind': 'steady', 'pin': 'tucked'}, 95:{'cond': 'firm', 'wind': 'steady', 'pin': 'middle'}, 98:{'cond': 'normal', 'wind': 'calm', 'pin': 'tucked'}, '99.1':{'cond': 'longrough', 'wind': 'steady', 'pin': 'front'}, 104:{'cond': 'firm', 'wind': 'steady', 'pin': 'middle'}, 105:{'cond': 'firm', 'wind': 'steady', 'pin': 'front'}};
 function makePick(i, q, prevTypes, last, sub){
   const wd = (((i - 1 + 5) % 7) + 7) % 7, d = holeDate(i), month = d.getUTCMonth(), theme = themeFor(i);
   let types = allowedOn(HOLE_TYPES, wd).filter(o => !prevTypes.includes(o[0]));
@@ -2264,6 +2264,9 @@ const G = 10.72, KD = 0.005, KL = 0.004, CUP = 0.118;
 // From hole 6 on, wind pushes on the ball through air drag (mph -> yd/s, a bit stronger aloft), so a 10 mph wind
 // costs a 7 iron about 12 yds into it, adds about 7 helping, and moves it about 12 yds across.
 const WIND_V2 = holeNum >= 6, WIND_K = 0.4889*1.25;
+// From No. 39 on the ball keeps hopping in decaying little bounces (instead of one hop and a roll): after the first impact
+// the rebound is livelier (shallower, less turf squash), every touchdown loses a bit of run, and it only starts rolling once a hop is under ~2 in.
+const BOUNCE_V2 = holeNum >= 39, BOUNCE_E2 = 1.8, BOUNCE_EMAX = 0.5, BOUNCE_KEEP2 = 0.92, BOUNCE_ROLL_VY = 0.35;
 function simFlat(speed, launch, spin){ let y=0.03, z=0, vy=speed*Math.sin(launch), vz=speed*Math.cos(launch), s=spin; const dt=1/120;
   for (let i=0;i<4000;i++){ const v=Math.hypot(vy,vz); vy+=(-G-KD*v*vy+KL*v*v*s)*dt; vz+=(-KD*v*vz)*dt; y+=vy*dt; z+=vz*dt; s*=Math.exp(-dt/7); if (y<=0 && vy<0) break; } return z; }
 const CLUBS = [
@@ -2442,10 +2445,10 @@ function stepBall(dt, b, sim){
       }
       if (s === 'water') return splash(b);
       const S = SURF[s]; const vh2 = Math.hypot(b.vx, b.vz) || 1; const steep = Math.min(1, Math.sin(Math.atan2(-b.vy, vh2))/Math.SQRT1_2);
-      const keep = b.bounced ? 0.85 : Math.max(0.05, 1 - 0.75*b.spin*steep)*S.keep;
-      b.bounced = true; b.vx *= keep; b.vz *= keep; b.vy = -b.vy*S.e; b.spin *= 0.3; b.side = 0;
-      if (!ffMute) sfx.thud(s);
-      if (b.vy < 1.2){ b.vy = 0; b.state = 'roll'; }
+      const again = b.bounced, keep = again ? (BOUNCE_V2 ? BOUNCE_KEEP2 : 0.85) : Math.max(0.05, 1 - 0.75*b.spin*steep)*S.keep;
+      b.bounced = true; b.vx *= keep; b.vz *= keep; b.vy = -b.vy*(BOUNCE_V2 && again ? Math.min(BOUNCE_EMAX, S.e*BOUNCE_E2) : S.e); b.spin *= 0.3; b.side = 0;
+      if (!ffMute) sfx.thud(s, BOUNCE_V2 && again ? 0.4 : 1);
+      if (b.vy < (BOUNCE_V2 ? BOUNCE_ROLL_VY : 1.2)){ b.vy = 0; b.state = 'roll'; }
     }
   } else if (b.state === 'roll'){
     const s = surfaceAt(b.x, b.z); if (s === 'water') return splash(b);
@@ -4620,9 +4623,9 @@ function pureShot(x, z, yaw, speed, launch, spin, side){
         if (!b.landed){ b.landed = true; if (dPin(b.x, b.z) < 0.07) return {holed:true}; }
         if (s === 'water') return {wet:true, x:b.x, z:b.z};
         const S = SURF[s], vh2 = Math.hypot(b.vx, b.vz) || 1, steep = Math.min(1, Math.sin(Math.atan2(-b.vy, vh2))/Math.SQRT1_2);
-        const keep = b.bounced ? 0.85 : Math.max(0.05, 1 - 0.75*b.spin*steep)*S.keep;
-        b.bounced = true; b.vx *= keep; b.vz *= keep; b.vy = -b.vy*S.e; b.spin *= 0.3; b.side = 0;
-        if (b.vy < 1.2){ b.vy = 0; b.state = 'roll'; }
+        const again = b.bounced, keep = again ? (BOUNCE_V2 ? BOUNCE_KEEP2 : 0.85) : Math.max(0.05, 1 - 0.75*b.spin*steep)*S.keep;
+        b.bounced = true; b.vx *= keep; b.vz *= keep; b.vy = -b.vy*(BOUNCE_V2 && again ? Math.min(BOUNCE_EMAX, S.e*BOUNCE_E2) : S.e); b.spin *= 0.3; b.side = 0;
+        if (b.vy < (BOUNCE_V2 ? BOUNCE_ROLL_VY : 1.2)){ b.vy = 0; b.state = 'roll'; }
       }
     } else {
       const s = surfaceAt(b.x, b.z); if (s === 'water') return {wet:true, x:b.x, z:b.z};
