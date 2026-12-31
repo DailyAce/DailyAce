@@ -621,9 +621,12 @@ html.rcp body{margin:0;touch-action:auto}
 #back3{flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}#back3.view{background:linear-gradient(transparent 55%,rgba(8,14,16,.4))}#sheet3{box-sizing:border-box}#back3.view #sheet3{max-height:55vh;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}#back3.view .bs3{position:sticky;bottom:0;margin:16px -20px 0;padding:14px 20px 18px;background:linear-gradient(transparent,#141f1f 24%)}#back3.view #sheet3{padding-bottom:0}
 #peek3{order:-1;align-self:flex-end;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:rgba(20,30,30,.72);color:#fbf6ea;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;flex:none}#peek3[hidden]{display:none}#peek3:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}
 #back3.peek{background:none}#back3.peek #sheet3{position:absolute;bottom:12px;left:12px;right:12px;width:auto;margin:auto;transform:translateY(110%);opacity:0;pointer-events:none}#back3.peek #peek3{align-self:center}@media(prefers-reduced-motion:reduce){#back3.view #sheet3{transition:none}}
+html.rep3 .hud,html.rep3 .meter,html.rep3 #soundTip{visibility:hidden!important}#rep3{position:fixed;inset:0;z-index:70;color:#fbf6ea;font:500 1rem/1.4 "Instrument Sans",system-ui,sans-serif}#rep3[hidden]{display:none}#repX{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;background:rgba(20,30,30,.72)}#repB{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));justify-content:center;align-items:center;flex-wrap:wrap}#repB .b3{flex:1 1 0;min-width:96px;max-width:220px;padding:8px 10px;font-size:1rem}#repB .g3{background:rgba(30,42,42,.88)}#repB p{flex:1 0 100%;margin:0 0 4px;text-align:center}#repC{position:absolute;left:0;top:0;width:2px;height:4px;opacity:.01;pointer-events:none}#repV{display:none}#rep3[data-st=made]{background:#0c1515}#rep3[data-st=made] #repV{display:block;position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);width:min(calc(100% - 24px),calc((100dvh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*.5625));height:auto;aspect-ratio:9/16;transform:translateX(-50%);border-radius:18px;background:#000}#rep3[data-st=made] #repX{display:none}#repT{position:absolute;left:16px;right:16px;bottom:110px;margin:0 auto;max-width:340px;padding:12px 18px;border-radius:16px;background:#fbf6ea;color:#17211f;text-align:center}#repT[hidden]{display:none}html.rec3{background:#0c1515}html.rec3 #gl,html.rec3 #scene{inset:auto;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);height:calc(100dvh - 130px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:auto;aspect-ratio:9/16;max-width:100vw}
+.c3 button{flex:1;min-width:0;display:grid;justify-items:center;gap:1px;padding:9px 4px 10px;border:0;border-radius:14px;background:rgba(251,246,234,.10);color:inherit;font:inherit;cursor:pointer}.c3 button svg{margin-top:4px;opacity:.85}#sheet3 .tap3{margin-top:7px;font-size:.9rem;text-align:center}
 #sheet3:focus{outline:none}#sheet3 button:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}
 </style>
 <div id="back3" hidden><button id="peek3" aria-expanded="true" aria-controls="sheet3" hidden>Hide score</button><div id="sheet3" tabindex="-1" role="dialog" aria-modal="true" aria-label="Daily Ace"></div></div>
+<div id="rep3" hidden role="region" aria-label="Shot replay"><canvas id="repC" aria-hidden="true"></canvas><video id="repV" playsinline loop></video><button id="repX" class="x3" data-r="x" aria-label="Close the replay">×</button><p id="repT" role="status" hidden></p><div id="repB"></div></div>
 <canvas id="gl" aria-hidden="true"></canvas><canvas id="scene" aria-label="Today's par 3"></canvas>
 <div class="meter" id="meter"><i id="meterFill"></i><em id="meterNeed"></em><span id="meterPct"></span></div>
 <div class="hud">
@@ -1117,6 +1120,7 @@ const LS = {
 const cv = $('scene'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, F = 1000, CY = 400;
 function resize(){
+  if (document.documentElement.classList.contains('rec3')) return;
   DPR = Math.min(2, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight;
   cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0);
   F = Math.min(H*1.25, W*2.3); CY = H*0.5;
@@ -3424,7 +3428,8 @@ function ladderLabel(ft){ for (const [k, n] of LADDER) if (ft <= TOUR_FT*k) retu
 // ---------- the end of a hole, and the test calendar ----------
 const esc3 = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 const hue3 = v => v >= 70 ? 'var(--good)' : v >= 45 ? 'var(--fair)' : 'var(--poor)', ring3 = v => `<div class="r3"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke="rgba(244,238,226,.16)" stroke-width="6"/><circle cx="40" cy="40" r="35" fill="none" stroke="${hue3(v)}" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${clamp(v, 1, 100)} 100"/></svg><b>${v}</b><i>Grade</i></div>`;
-const chips3 = r => r.shots.filter(q => !q.gimme && shotGrade(q) !== null).map(q => { const g = shotGrade(q); return `<div><b style="color:${hue3(g)}">${g}</b><span>${q.n === 1 ? 'Tee' : esc3(shotName(q))}</span></div>`; }).join('');
+const chips3 = r => r.shots.filter(q => !q.gimme && shotGrade(q) !== null).map(q => { const g = shotGrade(q), nm = q.n === 1 ? 'Tee' : esc3(shotName(q)); return `<button data-m="rep" data-k="${r.shots.filter(v => !v.gimme).indexOf(q)}" aria-label="Watch ${q.n === 1 ? 'your tee shot' : nm}, grade ${g}"><b style="color:${hue3(g)}">${g}</b><span>${nm}</span><svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M2.5 1.2v9.6L10.6 6z" fill="currentColor"/></svg></button>`; }).join('');
+const shots3 = () => { const h = chips3(round); return h ? `<div class="c3">${h}</div><p class="tap3">Tap a shot to watch it</p>` : ''; };
 const under3 = n => n === 0 ? 'Even' : n < 0 ? `${-n} under` : `${n} over`;
 let tick3 = 0;
 function openSheet(html, view = false){ $('back3').classList.toggle('view', view); $('peek3').hidden = !view; peek(false); $('sheet3').innerHTML = html; $('back3').hidden = false; $('sheet3').focus({preventScroll:true}); $('sheet3').scrollTop = 0; }
@@ -3435,12 +3440,12 @@ function showDone(){
   const st = streak3();
   const best = Math.max(v, ...log.filter(([, e]) => e.h === H.hole).map(([, e]) => e.v)), was = log.filter(([kk, e]) => e.h === H.hole && kk !== `${T.key}:${T.i}`).length;
   const tm = Calendar.plan(Calendar.shift(T.key, 1)), tmName = tm.weekend ? tm.title : tm.holes[0].name;
-  let top = `<div class="t3"><div><p>${esc3(H.name)}${practice ? ' · Practice' : ''}</p><h2>${esc3(sc.word)}</h2><p>${round.pickedUp ? 'Picked up after 6' : `${sc.strokes} ${sc.strokes === 1 ? 'stroke' : 'strokes'}`}</p></div>${ring3(v)}</div><div class="c3">${chips3(round)}</div>`, btn = '';
+  let top = `<div class="t3"><div><p>${esc3(H.name)}${practice ? ' · Practice' : ''}</p><h2>${esc3(sc.word)}</h2><p>${round.pickedUp ? 'Picked up after 6' : `${sc.strokes} ${sc.strokes === 1 ? 'stroke' : 'strokes'}`}</p></div>${ring3(v)}</div>${shots3()}`, btn = '';
   if (practice) btn = `<button class="b3" data-a="again">Play it again</button><button class="b3 g3" data-m="today">Back to today</button>`;
   else if (P.weekend && !last){ const n = P.holes[T.i + 1]; top += `<p class="n3">${esc3(P.title)} · ${T.i + 1} of 3 played</p>`; btn = `<button class="b3" data-a="next">Next: ${esc3(n.name)}</button>`; }
   else {
     if (P.weekend){ const rs = P.holes.map((h, j) => ({h, s:scoreOf(j === T.i ? round : T.saved(T.key, j))})), tot = rs.reduce((a, q) => a + q.s.strokes, 0), av = Math.round(rs.reduce((a, q) => a + q.s.avg, 0)/3);
-      top = `<div class="t3"><div><p>${esc3(P.title)}</p><h2>${under3(tot - 9)}</h2><p>${tot} strokes, three holes</p></div>${ring3(av)}</div><ul>${rs.map(q => `<li><span>${esc3(q.h.name)}</span><span>${esc3(q.s.word)}</span><b style="color:${hue3(q.s.avg)}">${Math.round(q.s.avg)}</b></li>`).join('')}</ul>`; }
+      top = `<div class="t3"><div><p>${esc3(P.title)}</p><h2>${under3(tot - 9)}</h2><p>${tot} strokes, three holes</p></div>${ring3(av)}</div><ul>${rs.map(q => `<li><span>${esc3(q.h.name)}</span><span>${esc3(q.s.word)}</span><b style="color:${hue3(q.s.avg)}">${Math.round(q.s.avg)}</b></li>`).join('')}</ul>${shots3()}`; }
     top += `<div class="f3"><div><b>${st}</b><span>day streak</span></div><div><b>${was ? best : 'New'}</b><span>${was ? 'your best here' : 'first time here'}</span></div></div><p class="n3">Next up: <b>${esc3(tmName)}</b>${T.key === T.real() ? ' in <b id="cd3"></b>' : ', ' + Calendar.pretty(tm.key)}</p>`;
     btn = '<div class="two3"><button class="b3" data-m="share">Share score</button><button class="b3" data-m="chal">Challenge a friend</button></div>' + (P.weekend ? '<button class="b3 g3" data-m="course">Practice a hole</button>' : '<button class="b3 g3" data-a="drill" data-j="0">Practice this hole</button>'); }
   top = (W3.ace ? won3(W3) + top : top + chalLine3() + won3(W3)); const ends = !practice && last; openSheet(top + (ends ? '<div id="board3"></div>' : '') + `<div class="bs3">${btn}</div>`, true); if (ends) board3();
@@ -3484,6 +3489,126 @@ function endFinale(){ if (!finale) return; finale = null; F = lensF(); $('back3'
 // tap the scenery, or the button, to put the score away and just look
 function peek(on){ $('back3').classList.toggle('peek', on); $('peek3').textContent = on ? 'Show score' : 'Hide score'; $('peek3').setAttribute('aria-expanded', String(!on)); $('sheet3').inert = on; }
 $('peek3').addEventListener('click', e => { e.stopPropagation(); peek(!$('back3').classList.contains('peek')); });
+// ---------- shot replays and clips: tap a shot on the score sheet to watch it again, then share it as a video ----------
+// The swing is run again through the game's own physics, so what you see is exactly what happened. Looks only: nothing here changes a score.
+let rep3 = null, runs3 = null;
+const ez3 = u => { u = clamp(u, 0, 1); return u*u*(3 - 2*u); }, gy3 = (x, z) => { const y = E(x, z) + Hh(x, z); return typeof WL === 'number' ? Math.max(y, WL) : y; };
+function flights3(){
+  const key = JSON.stringify(shotRows(round.shots)); if (runs3 && runs3.key === key) return runs3.list;
+  const keep = {ball:{...ball}, mode, clubIdx, fullType, shortType, currentLie, AIR, stopped, wind:{...WIND}}, sb = stepBall, f0 = finish, s0 = splash, cup = sfx.cup, runs = [];
+  stepBall = (dt, b, sim) => { if (!b.__p){ b.__p = [[b.x, b.y, b.z]]; b.__n = 0; runs.push(b); } sb(dt, b, sim); if (++b.__n % 4 === 0 || (b.state !== 'air' && b.state !== 'roll')) b.__p.push([b.x, b.y, b.z]); };
+  finish = () => { stopped = true; }; splash = b => { b.wet = true; b.state = 'stopped'; stopped = true; }; sfx.cup = () => {}; ffMute = true;
+  try { replay(JSON.parse(key)); } catch(e){} finally { stepBall = sb; finish = f0; splash = s0; sfx.cup = cup; ffMute = false; ({mode, clubIdx, fullType, shortType, currentLie, AIR, stopped} = keep); Object.assign(ball, keep.ball); Object.assign(WIND, keep.wind); }
+  const real = round.shots.filter(s => !s.gimme); runs3 = {key, list: real.map((s, i) => runs[i] && runs[i].__p.length > 3 ? {s, b:runs[i], P:runs[i].__p} : null).filter(Boolean)}; return runs3.list;
+}
+function startRep(i, clip = false){
+  const L = flights3(), q = L[i]; if (!q) return toast3('That shot can’t be replayed.');
+  const {s, b, P} = q, n = P.length, S0 = P[0], EN = P[n - 1], kind = s.mode === 'putt' ? 'putt' : s.mode === 'short' ? 'short' : 'full', final = b.wet ? 'wet' : b.state === 'holed' ? 'holed' : 'rest';
+  const land = kind === 'putt' ? [EN[0], EN[2]] : [b.landX ?? EN[0], b.landZ ?? EN[2]], dist = Math.hypot(land[0] - S0[0], land[1] - S0[2]), pinD = Math.hypot(PIN.x - S0[0], PIN.z - S0[2]);
+  const yaw = dist < 0.8 ? yawTo(S0[0], S0[2]) : Math.atan2(land[0] - S0[0], land[1] - S0[2]), sY = Math.sin(yaw), cY = Math.cos(yaw);
+  let li = n - 1; for (let k=0;k<n;k++) if (Math.hypot(P[k][0] - land[0], P[k][2] - land[1]) < 1.2 && P[k][1] - Hh(P[k][0], P[k][2]) < 0.4){ li = k; break; }
+  let top = 0; for (let k=0, h=-1e9;k<=li;k++) if (P[k][1] > h){ h = P[k][1]; top = k; }
+  const simT = (n - 1)/60, g = shotGrade(s), near = Math.min(...P.map(v => v[1] - Hh(v[0], v[2]) < 0.6 ? Math.hypot(v[0] - PIN.x, v[2] - PIN.z) : 99)), hot = final === 'holed' && kind !== 'putt' || (g ?? 0) >= 90 || kind !== 'putt' && near < 1/3;
+  // the last picture: ball and flag together with the hole's landmark behind them
+  const M = COURSE[Today.hole.hole].mark, a0 = Math.atan2(M[0] - PIN.x, M[1] - PIN.z), wx = final === 'wet' ? land[0] : EN[0], wz = final === 'wet' ? land[1] : EN[2], sep = Math.hypot(wx - PIN.x, wz - PIN.z), mx = (wx + PIN.x)/2, mz = (wz + PIN.z)/2;
+  const lat = (land[0] - S0[0])*cY - (land[1] - S0[2])*sY, side = lat > 2 ? -1 : lat < -2 ? 1 : (i % 2 ? 1 : -1), old = rep3;
+  rep3 = {i, n:L.length, s, P, kind, final, land, dist, pinD, yaw, sY, cY, li, top, simT, g, hot, clip, side, a0, sep, mx, mz, wx, wz, t:0, sim:0, end:null, trI:0, trail:[], snd:0, thuds:0, up:false, struck:false, D:null, A:null, big: M[2],
+    rate: Math.max(1, simT/(kind === 'putt' ? 5 : 5.4)), intro: 0.9, hold: clip ? 3.4 : 1e9, keep: old ? old.keep : {ball:{...ball}, mode, AIR, cam:{...cam}, F}, rec: old && old.rec || null};
+  if (kind === 'putt') AIR = null; else { const d = Math.hypot(land[0] - S0[0], land[1] - S0[2]); AIR = d > 1 ? {x:S0[0], z:S0[2], d, a:E(S0[0], S0[2]), b:E(land[0], land[1])} : null; }
+  mode = kind === 'putt' ? 'putt' : kind; splashes.length = 0; document.documentElement.classList.add('rep3'); $('back3').hidden = true; $('rep3').hidden = false; bar3(clip ? 'rec' : 'play'); if (!clip) sfx.unlock();
+}
+function stopRep(){
+  if (!rep3) return; const k = rep3.keep; if (rep3.rec) cancelRec(); rep3 = null; Object.assign(ball, k.ball); mode = k.mode; AIR = k.AIR; Object.assign(cam, k.cam); F = k.F; splashes.length = 0;
+  document.documentElement.classList.remove('rep3'); $('rep3').hidden = true; $('back3').hidden = false; $('sheet3').focus({preventScroll:true});
+}
+// one step: move the ball along its recorded path, make its sounds, and point the camera
+function repTick(dt){
+  const r = rep3, {P, S = P[0]} = r, n = P.length; r.t += dt; const moving = r.t > r.intro && r.end === null;
+  if (moving){ let v = r.rate; const ti = r.sim*60; if (r.hot && r.kind !== 'putt'){ if (ti > r.li - 34 && ti < r.li + 66) v *= 0.45; } if (r.final === 'holed' && ti > n - 50) v = Math.min(v, r.kind === 'putt' ? 0.7 : 0.45); r.sim = Math.min(r.simT, r.sim + dt*v); if (r.sim >= r.simT) r.end = r.t; }
+  const f = Math.min(n - 1, r.sim*60), i = Math.floor(f), a = f - i, p = P[i], q = P[Math.min(n - 1, i + 1)], bx = p[0] + (q[0] - p[0])*a, by = p[1] + (q[1] - p[1])*a, bz = p[2] + (q[2] - p[2])*a, done = r.end !== null;
+  ball.x = bx; ball.y = by; ball.z = bz; ball.vx = ball.vy = ball.vz = 0; ball.state = done && r.final === 'holed' ? 'holed' : done && r.final === 'wet' ? 'wet' : r.s.n === 1 && r.sim === 0 ? 'tee' : 'stopped';
+  const gap = r.kind === 'putt' ? 0.25 : 1.2; for (; r.trI <= i; r.trI++){ const c = P[r.trI], l = r.trail.at(-1); if (r.sim > 0 && (!l || Math.hypot(c[0] - l[0], c[1] - l[1], c[2] - l[2]) > gap)) r.trail.push([c[0], c[1] + (r.kind === 'putt' ? 0.02 : 0), c[2]]); } ball.trail = r.trail.slice(-240);
+  const sw = r.s.sw || {p:0.8}; if (!r.struck && r.t >= r.intro - (r.kind === 'putt' ? 0 : 0.13)){ r.struck = true; if (r.kind === 'putt') sfx.putt(sw.p); else sfx.hit(sw.p, r.s.fromLie, r.s.type); }
+  if (r.sim > 0) for (; r.snd <= i; r.snd++){ const c = P[r.snd], u = c[1] - Hh(c[0], c[2]); if (u > 0.15) r.up = true; else if (u < 0.08 && r.up && r.kind !== 'putt' && r.thuds < 5 && !(r.final === 'wet' && r.snd > n - 6)){ r.up = false; r.thuds++; sfx.thud(surfaceAt(c[0], c[2]), r.thuds === 1 ? 1 : 0.45); } }
+  if (done && !r.fin){ r.fin = true; if (r.final === 'holed') sfx.cup(); else if (r.final === 'wet'){ if (day.hole === 'city') sfx.thud('rough', 1.2); else { sfx.splash(); splashes.push({x:bx, z:bz, t:0, drops:Array.from({length:22}, () => ({vx:(Math.random() - .5)*3, vy:3 + Math.random()*5, vz:(Math.random() - .5)*3}))}); } } if (!r.clip) bar3('end'); }
+  // ---- camera: D is where it wants to be, A is what it wants to look at (true heights over the land). Both are eased, so stages blend
+  const off = r.kind === 'putt' ? E(bx, bz) : airOff(bx, bz), Y = by + off, {sY, cY, side} = r, pinY = gy3(PIN.x, PIN.z); let D, A, kd, ka;
+  // the closing frame: look along the line through ball and flag when that points anywhere near the landmark, so all three stack up in a tall picture
+  const hero = t => { let ax = Math.atan2(PIN.x - r.wx, PIN.z - r.wz) - r.a0; ax = Math.atan2(Math.sin(ax), Math.cos(ax)); if (ax > Math.PI/2) ax -= Math.PI; if (ax < -Math.PI/2) ax += Math.PI; if (r.sep < 1.5) ax = side*0.2; const th0 = clamp(ax, -0.3, 0.3), sway = reduceMotion ? 0 : Math.sin(t*0.16)*0.07, th = r.a0 + th0 + sway, wide = r.sep*Math.abs(Math.sin(ax - th0 - sway)), R = clamp(Math.max(10 + r.sep*0.55, wide/2/0.19), 11, 60), x = r.mx - Math.sin(th)*R, z = r.mz - Math.cos(th)*R, gb = gy3(r.mx, r.mz), y = Math.max(gy3(x, z) + 1.9, gb + 2.4 + R*0.07 + (r.final === 'wet' ? 3 : 0)), M = COURSE[Today.hole.hole].mark; let bm = Math.atan2(M[0] - x, M[1] - z) - th; bm = Math.atan2(Math.sin(bm), Math.cos(bm)); const look = th + clamp(bm*0.35, -0.12, 0.12); return [[x, y, z], [x + Math.sin(look)*R, gb + 0.4 - R*0.05, z + Math.cos(look)*R]]; };
+  if (reduceMotion){ [D, A] = hero(0); kd = ka = 1e3; }
+  else if (r.kind === 'putt'){
+    if (!done){ const back = clamp(r.pinD*0.42 + 3.6, 4.2, 11), u = Math.min(1, (bx - S[0])*sY + (bz - S[2])*cY > r.pinD*0.5 ? 1 : 0), x = bx - sY*back + cY*side*1.1, z = bz - cY*back - sY*side*1.1; D = [x, Math.max(gy3(x, z), Y) + 1.25 + clamp(r.pinD*0.05, 0, 1.6), z]; const w = 0.62; A = [bx + (PIN.x - bx)*w, Y*(1 - w) + pinY*w + 0.25, bz + (PIN.z - bz)*w]; kd = 2.6; ka = 4; }
+    else { [D, A] = hero(r.t - r.end); kd = 1.25; ka = 2; } }
+  else if (done && r.t - r.end > (r.final === 'holed' ? 0.5 : 0.15)){ [D, A] = hero(r.t - r.end); kd = 1.3; ka = 1.9; }
+  else if (r.kind === 'short'){ const back = clamp(r.dist*0.6 + 4, 8, 17), x = bx - sY*back + cY*side*clamp(back*0.34, 2.4, 5), z = bz - cY*back - sY*side*clamp(back*0.34, 2.4, 5), sp = Math.hypot(PIN.x - bx, PIN.z - bz), w = 0.45 + 0.45*clamp(1 - sp/Math.max(r.pinD, 1), 0, 1); D = [x, Math.max(gy3(x, z) + clamp(1.2 + r.dist*0.04, 1.5, 2.8), pinY + 1) + (Y - off - Hh(bx, bz))*0.3, z]; A = [bx + (PIN.x - bx)*w, Y*(1 - w) + (pinY + 1)*w, bz + (PIN.z - bz)*w]; kd = 3.2; ka = 6; }
+  else if (i < r.top + (r.li - r.top)*0.12){   // away from the tee, climbing after it
+    const k = ez3((r.t - r.intro)/1.6), back = 8 + 8*k, x = bx - sY*back + cY*side*0.7, z = bz - cY*back - sY*side*0.7, gl = gy3(x, z); D = [x, Math.max(gl + 2.6, Y + 1.7 + 2.2*k), z]; const fx = bx + sY*26, fz = bz + cY*26; A = [fx, r.sim > 0 ? Y*0.75 + (gy3(PIN.x, PIN.z))*0.25 : gy3(PIN.x, PIN.z)*0.35 + (Y + 1.5)*0.65, fz]; kd = 3.4; ka = 5; }
+  else {   // stay behind it as it falls, sinking lower and off to one side, then ride the bounce toward the flag
+    const landed = i >= r.li, u = landed ? 1 : clamp((i - r.top)/Math.max(1, r.li - r.top), 0, 1), k = ez3(u), o = 0.7 + 4.3*k, back = 16 - 2*k, tx = bx - sY*back + cY*side*o, tz = bz - cY*back - sY*side*o, gl = gy3(r.land[0], r.land[1]); D = [tx, Math.max(gy3(tx, tz) + 2, landed ? gy3(bx, bz) + 3.6 : gl + 3.6 + (Y - gl)*(1.02 - 0.25*k)), tz];
+    let w = landed ? ez3((i - r.li)/70)*0.45*clamp(1.6 - r.sep/30, 0, 1) : 0; if (w && r.D){ let d = Math.atan2(PIN.x - r.D[0], PIN.z - r.D[2]) - Math.atan2(bx - r.D[0], bz - r.D[2]); d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); w *= clamp(0.22/Math.max(d, 0.01), 0, 1)*(d > 1 ? 0 : 1); } const q = landed ? 0 : 0.45*(1 - k); A = [bx + (PIN.x - bx)*w + (r.land[0] - bx)*q, Y + (pinY + 1.2 - Y)*w + (gl - Y)*q, bz + (PIN.z - bz)*w + (r.land[1] - bz)*q]; kd = landed ? 2.4 : 3.2; ka = 7; }
+  if (!r.D){ r.D = [...D]; r.A = [...A]; } const e1 = 1 - Math.exp(-dt*kd), e2 = 1 - Math.exp(-dt*ka); for (let k=0;k<3;k++){ r.D[k] += (D[k] - r.D[k])*e1; r.A[k] += (A[k] - r.A[k])*e2; }
+  // coming round for the last picture, circle the green instead of cutting across it
+  if (done && !reduceMotion && r.D && kd < 1.5){ const [hx, hy, hz] = D; if (!r.orb){ const ox = r.pre[0] - r.mx, oz = r.pre[2] - r.mz; r.orb = {a:Math.atan2(ox, oz), r:Math.max(7, Math.hypot(ox, oz)), y:r.pre[1], v:0}; } const o = r.orb, ta = Math.atan2(hx - r.mx, hz - r.mz), tr = Math.hypot(hx - r.mx, hz - r.mz); let da = ta - o.a; da = Math.atan2(Math.sin(da), Math.cos(da)); o.v += (clamp(da*1.25, -0.95, 0.95) - o.v)*(1 - Math.exp(-dt*3)); o.a += o.v*dt; const k = 1 - Math.exp(-dt*1.3), out = Math.min(1, Math.abs(da)/2); o.r += (Math.max(tr, 12*out) - o.r)*k; o.y += (hy + 2.5*out - o.y)*k; r.D = [r.mx + Math.sin(o.a)*o.r, o.y, r.mz + Math.cos(o.a)*o.r];
+    const w = clamp(1 - Math.abs(da)/0.8, 0, 1), cx = r.wx, cz = r.wz, cy = gy3(cx, cz) + 0.3; r.A = [r.preA[0] + ((cx + (A[0] - cx)*w) - r.preA[0])*e2, r.preA[1] + ((cy + (A[1] - cy)*w) - r.preA[1])*e2, r.preA[2] + ((cz + (A[2] - cz)*w) - r.preA[2])*e2]; }
+  r.pre = [...r.D]; r.preA = [...r.A];
+  const C = r.D; let y = Math.max(C[1], gy3(C[0], C[2]) + 1.1); if (ROCK3.length){ let yy = y; for (let k=0;k<24 && inRock(C[0], C[2], yy, 1.5);k++) yy += 0.7; if (inRock(C[0], C[2], yy, 1.5)) for (let k=0;k<50 && inRock(C[0], C[2], y, 1.5);k++){ C[0] += (bx - C[0])*0.06; C[2] += (bz - C[2])*0.06; } else y = yy; } r.ly = r.ly === undefined ? y : y > r.ly ? r.ly + (y - r.ly)*(1 - Math.exp(-dt*9)) : r.ly + (y - r.ly)*(1 - Math.exp(-dt*3)); y = Math.max(y, r.ly);
+  const dx = r.A[0] - C[0], dz = r.A[2] - C[2]; Object.assign(cam, {x:C[0], y, z:C[2], lift:0, yaw:Math.atan2(dx, dz), pitch:clamp(Math.atan2(y - r.A[1], Math.max(2, Math.hypot(dx, dz))), -0.5, 1.3)}); { const want = done ? 0.70 : r.kind === 'full' ? 0.92 : 0.84; r.lens = r.lens === undefined ? want : r.lens + (want - r.lens)*(1 - Math.exp(-dt*1.5)); F = lensF()*r.lens; }
+  cosP = Math.cos(cam.pitch); sinP = Math.sin(cam.pitch); cosY = Math.cos(cam.yaw); sinY = Math.sin(cam.yaw);
+  if (r.clip && done && r.t - r.end > r.hold) endRec();
+}
+// what's written over the picture: the same in the game and in the video
+function repHud(){
+  const r = rep3, g = ctx, K = Math.min(W, H*0.62)/1080, SW = W/K, inset = r.clip ? 0 : 96/K + 20, SH = H/K - inset, s = r.s, H3 = Today.hole, INK = '#fbf6ea', SOFT = 'rgba(251,246,234,.8)';
+  const f = (w, px) => { g.font = `${w} ${px}px "Instrument Sans", system-ui, sans-serif`; }, t = (str, x, y, w, px, c = INK, al = 'left', max) => { f(w, px); if (max) while (g.measureText(str).width > max && px > 24){ px -= 2; f(w, px); } g.fillStyle = c; g.textAlign = al; g.fillText(str, x, y); return px; };
+  g.save(); g.scale(K, K); g.textBaseline = 'alphabetic'; const y0 = r.clip ? 0 : 20;
+  let q = g.createLinearGradient(0, 0, 0, 320); q.addColorStop(0, 'rgba(10,18,18,.62)'); q.addColorStop(1, 'rgba(10,18,18,0)'); g.fillStyle = q; g.fillRect(0, 0, SW, 320);
+  if (r.clip){ g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.arc(88, 92, 28, 0, 7); g.stroke(); g.lineCap = 'round'; g.beginPath(); g.moveTo(82, 108); g.lineTo(82, 76); g.stroke(); g.fillStyle = '#e4573f'; g.beginPath(); g.moveTo(86, 77); g.lineTo(103, 84); g.lineTo(86, 91); g.fill(); t('daily ace', 132, 107, 700, 46); t(Calendar.pretty(Today.key), SW - 64, 104, 600, 34, INK, 'right'); }
+  t(s.n === 1 ? 'Tee shot' : shotName(s), 64, y0 + 192, 700, 54); t(s.mode === 'putt' ? `From ${fmtShort(s.fromD, s.fromLie)}` : `${clubName(s)} from ${fmtShort(s.fromD, s.fromLie)}`, 64, y0 + 242, 500, 36, SOFT);
+  const u = r.end === null ? 0 : ez3((r.t - r.end - 0.35)/0.6);
+  if (u > 0){
+    const col = v => v >= 70 ? '#a9d68e' : v >= 45 ? '#e7c068' : '#e3825f', y1 = SH - (r.clip ? 560 : 400), by = SH - (r.clip ? 236 : 60); g.globalAlpha = u; q = g.createLinearGradient(0, y1 - 130, 0, H/K); q.addColorStop(0, 'rgba(12,21,21,0)'); q.addColorStop(0.45, 'rgba(12,21,21,.82)'); q.addColorStop(1, 'rgba(12,21,21,.95)'); g.fillStyle = q; g.fillRect(0, y1 - 130, SW, H/K - y1 + 130);
+    g.translate(0, (1 - u)*60); const ace = s.holed && s.n === 1, word = ace ? 'Ace' : s.holed ? 'In the cup' : s.wet ? (day.hole === 'city' ? 'Off the roof' : 'In the water') : fmtShort(s.endD, s.endLie), hasG = r.g !== null && r.g !== undefined;
+    if (r.hot && !ace){ f(700, 32); const tw = g.measureText('Great shot').width + 52; g.fillStyle = '#e7c068'; g.beginPath(); g.roundRect(64, by - 268, tw, 58, 29); g.fill(); t('Great shot', 90, by - 228, 700, 32, '#17211f'); }
+    t(word, 60, by - 78, 700, 132, INK, 'left', hasG ? SW - 370 : SW - 120); t(s.holed ? (s.mode === 'putt' ? 'Putt made' : ace ? 'Hole in one' : 'Holed out') : s.wet ? 'One penalty stroke' : `to the pin, ${LIE_NAME[s.endLie].toLowerCase()}`, 64, by - 22, 500, 38, SOFT);
+    if (hasG){ const X = SW - 172, Yc = by - 118; g.lineWidth = 16; g.strokeStyle = 'rgba(251,246,234,.18)'; g.beginPath(); g.arc(X, Yc, 94, 0, 7); g.stroke(); g.lineCap = 'round'; g.strokeStyle = col(r.g); g.beginPath(); g.arc(X, Yc, 94, -Math.PI/2, -Math.PI/2 + 6.2832*clamp(r.g, 1, 100)/100*u); g.stroke(); t(String(Math.round(r.g*u)), X, Yc + 22, 700, 80, INK, 'center'); t('Grade', X, Yc + 58, 500, 28, SOFT, 'center'); }
+    if (r.clip){ g.fillStyle = 'rgba(251,246,234,.2)'; g.fillRect(64, SH - 190, SW - 128, 2); t(H3.name, 64, SH - 122, 700, 46, INK, 'left', 560); t([COURSE[H3.hole].tees[H3.tee], PIN_WORD[H3.pin].toLowerCase(), WIND.mph ? `${Math.round(Math.hypot(...H3.wind))} mph wind` : 'no wind'].join(', '), 64, SH - 72, 500, 32, SOFT, 'left', SW - 128); t('Play today: dailyace.github.io/DailyAce', 64, SH - 26, 600, 30, '#e7c068', 'left', SW - 128); }
+  }
+  g.restore();
+}
+// ---- the buttons under a replay ----
+function bar3(st){
+  const r = rep3, can = !!(window.MediaRecorder && cv.captureStream), b = (a, t, c = '') => `<button class="b3 ${c}" data-r="${a}">${t}</button>`; $('rep3').dataset.st = st; $('repX').hidden = st === 'rec';
+  $('repB').innerHTML = st === 'rec' ? '<p role="status">Making your clip. Keep this screen open.</p>' + b('cancel', 'Cancel', 'g3') : st === 'made' ? b('send', $('rep3').dataset.can ? 'Share or save' : 'Save the video') + b('back', 'Done', 'g3') : (r.n > 1 ? b('next', 'Next shot', 'g3') : '') + b('again', 'Watch again', 'g3') + (can ? b('clip', 'Share clip') : '');
+}
+// ---- the video: this exact view, 9 by 16, recorded as it plays with the game's sound ----
+let clip3 = null;
+function clipSize(on){ const c = document.documentElement.classList; c.toggle('rec3', on); if (!on){ resize(); return; } DPR = 2; W = 360; H = 640; cv.width = 720; cv.height = 1280; ctx.setTransform(2, 0, 0, 2, 0, 0); F = lensF(); CY = H*0.5; }
+async function startRec(){
+  const i = rep3.i; let tap = null; try { await document.fonts.ready; } catch(e){} if (!rep3) return;
+  const c = $('repC'); c.width = 720; c.height = 1280; const x = c.getContext('2d', {alpha:false}); x.fillStyle = '#000'; x.fillRect(0, 0, 720, 1280); clipSize(true);
+  let rec, mime = ''; try { const st = c.captureStream(30); tap = sfx.tap(); if (tap) tap.stream.getAudioTracks().forEach(t => st.addTrack(t));
+    mime = [...(tap ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2'] : []), 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch(e){ return false; } }) || '';
+    rec = new MediaRecorder(st, {...(mime ? {mimeType:mime} : {}), videoBitsPerSecond:6000000}); } catch(e){ if (tap) tap.end(); clipSize(false); startRep(i); toast4('This phone can’t record a clip.'); return; }
+  const R = {rec, x, tap, chunks:[], on:false}; rec.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); }; rep3.rec = R; startRep(i, true); rep3.rec = R;
+}
+function repGrab(){ const R = rep3.rec; if (!rep3.clip || !R) return; const g = $('gl'); R.x.drawImage(g, 0, 0, g.width, g.height, 0, 0, 720, 1280); R.x.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, 720, 1280); R.n = (R.n || 0) + 1; if (!R.on && R.n > 3){ R.on = true; rep3.t = 0; rep3.sim = 0; rep3.D = null; rep3.ly = undefined; try { R.rec.start(); } catch(e){ cancelRec(); const i = rep3.i; startRep(i); toast4('This phone can’t record a clip.'); } } }
+function cancelRec(){ const R = rep3.rec; if (!R) return; rep3.rec = null; rep3.clip = false; R.rec.onstop = null; try { if (R.rec.state !== 'inactive') R.rec.stop(); } catch(e){} if (R.tap) R.tap.end(); clipSize(false); }
+function endRec(){
+  const R = rep3.rec, i = rep3.i; if (!R || R.ending) return; R.ending = true; rep3.hold = 1e9;
+  R.rec.onstop = async () => { if (!rep3 || rep3.rec !== R) return; if (R.tap) R.tap.end(); rep3.rec = null; const type = (R.rec.mimeType || 'video/mp4').split(';')[0]; let blob = new Blob(R.chunks, {type});
+    if (/mp4/.test(type)) try { const parts = mp4Mux.remux(new Uint8Array(await blob.arrayBuffer())); if (parts) blob = new Blob(parts, {type:'video/mp4'}); } catch(e){}
+    if (!rep3) return; clipSize(false); if (blob.size < 5000){ startRep(i); toast4('The clip didn’t record. Try again.'); return; }
+    const file = new File([blob], `daily-ace-${Today.hole.hole}-shot-${i + 1}.${/webm/.test(type) ? 'webm' : 'mp4'}`, {type:blob.type}), url = URL.createObjectURL(blob); if (clip3) URL.revokeObjectURL(clip3.url); clip3 = {file, url}; let can = false; try { can = !!(navigator.canShare && navigator.canShare({files:[file]})); } catch(e){}
+    $('rep3').dataset.can = can ? '1' : ''; const v = $('repV'); v.src = url; v.muted = false; v.loop = true; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); rep3.clip = false; rep3.still = true; bar3('made'); };
+  try { R.rec.stop(); } catch(e){ cancelRec(); startRep(i); }
+}
+const toast4 = t => { $('repT').textContent = t; $('repT').hidden = false; setTimeout(() => { $('repT').hidden = true; }, 3200); };
+const dropVid = () => { const v = $('repV'); v.pause(); v.removeAttribute('src'); v.load(); };
+$('rep3').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || !rep3) return; const a = b.dataset.r, i = rep3.i;
+  if (a === 'x') stopRep(); else if (a === 'again') startRep(i); else if (a === 'next') startRep((i + 1) % rep3.n); else if (a === 'clip'){ sfx.unlock(); startRec(); } else if (a === 'cancel'){ cancelRec(); startRep(i); } else if (a === 'back'){ dropVid(); startRep(i); }
+  else if (a === 'send' && clip3){ try { if (navigator.canShare && navigator.canShare({files:[clip3.file]})){ await navigator.share({files:[clip3.file]}); return; } } catch(x){ if (x?.name === 'AbortError') return; } const l = document.createElement('a'); l.href = clip3.url; l.download = clip3.file.name; l.click(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && rep3) stopRep(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && rep3 && rep3.rec && !rep3.rec.ending){ const i = rep3.i; cancelRec(); startRep(i); } });
 // ---------- the leaderboard (its own tables and checker; the flat game's scores are never touched) ----------
 const D3_API = {url:'https://ymioyputiudmxnwkaewv.supabase.co', key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltaW95cHV0aXVkbXhud2thZXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0NDQzMjksImV4cCI6MjEwODAyMDMyOX0.92ttFQFhmCYYO98Zy9DOdb4i7zP8mBIY8TZKoyAQp9I'};   // both blank: no leaderboard is shown. The key is the public one, never the service key.
 const hdr3 = () => ({apikey:D3_API.key, Authorization:`Bearer ${D3_API.key}`, 'Content-Type':'application/json'});
@@ -4613,7 +4738,7 @@ const sfx = (() => {
   }
   function ambientStop(){ if (!amb) return; amb.timers.forEach(clearTimeout); amb.nodes.forEach(n => { try { n.stop(); } catch(e){} }); try { amb.out.disconnect(); } catch(e){} amb = null; }
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden){ ac.suspend(); if (keep) keep.pause(); } });  // resumes on the next tap
-  return { unlock, started: () => !!(ac && ac.state === 'running'),
+  return { tap: () => { if (!ac || !master || ac.state !== 'running' || soundMode === 'off') return null; const d = ac.createMediaStreamDestination(); master.connect(d); return {stream:d.stream, end:() => { try { master.disconnect(d); } catch(e){} }}; }, unlock, started: () => !!(ac && ac.state === 'running'),
     useExternal: (c, dest) => { ac = c; master = c.createGain(); master.gain.value = 0.9; master.connect(dest); ext = true; ambientStart(0.4); },
     releaseExternal: () => { ambientStop(); try { master.disconnect(); } catch(e){} ext = false; ac = null; master = null; },
     setMode: m => { soundMode = m; LS.set('dailyhole:sound', m); if (m === 'off' && keep) keep.pause(); if (m === 'all'){ unlock(); if (!amb) ambientStart(); } else { ambientStop(); if (m === 'fx') unlock(); } },
@@ -5143,14 +5268,14 @@ function frame(now){
     if (ball.path && ball.path.length < 3000) ball.path.push([ball.x, ball.y, ball.z]);
     if (phase === 'flight' && mode === 'putt') tracePutt();
   } else acc = 0;
-  updateCamera(dt); liftCamera(dt);
+  if (rep3 && !rep3.still) repTick(dt); else if (!rep3){ updateCamera(dt); liftCamera(dt); }
   const hz = horizonY();
   ctx.clearRect(0, 0, W, H);
   if (window.R3) R3.frame({x:cam.x, y:cam.y + cam.lift, z:cam.z, yaw:cam.yaw, pitch:cam.pitch, F, W, H, T, dt, putt:mode === 'putt' && phase !== 'card'});
-  if (wantSnap && window.R3) grab3();
+  if (wantSnap && window.R3 && !rep3) grab3();
   if (reading || holeView) { drawGreenContours(reading ? 0.55 : 0.4); if (reading) drawChevrons(1, !reduceMotion); }
   drawCup3(); drawAim(); drawTurfAim(dt); drawBall();
-  drawReview(dt); drawSwipeTrail();
+  if (rep3){ drawSplashes(dt); repHud(); repGrab(); } else { drawReview(dt); drawSwipeTrail(); }
   renderFace(); renderWind(false); syncViewsIfChanged();
   if (!thumb) requestAnimationFrame(frame);
 }
@@ -6728,6 +6853,7 @@ $('back3').addEventListener('click', e => { if (e.target !== $('back3') || !e.cl
 $('back3').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || !b.dataset.m) return; const m = b.dataset.m, k = b.dataset.k;
   if (m === 'close'){ tok3++; LS.set('dailyhole:seenHelp', true); $('back3').classList.remove('over'); closeSheet(); if (round.done) showDone(); else readyHint(); }
   else if (m === 'today') Today.open(Today.real()); else if (m === 'play') Today.drillOn(k, +b.dataset.j);
+  else if (m === 'rep') startRep(+k);
   else if (m === 'player') go3('profile', k); else if (m === 'more'){ more3 = true; const y = $('sheet3').scrollTop; go3('profile', arg3); $('sheet3').scrollTop = y; }
   else if (m === 'flag'){ back3 = page3 === 'flag' ? back3 : page3 === 'done' ? 'badges' : page3; flagP = page3 === 'profile' && arg3 && arg3.toLowerCase() !== tag3().toLowerCase() ? await rpc3('d3_profile', {p_tag:arg3}).catch(() => null) : null; back3arg = arg3; go3('flag', k); }
   else if (m === 'set'){ $(k).querySelector(`[data-v="${b.dataset.v}"]`).click(); const y = $('sheet3').scrollTop; go3('settings'); $('sheet3').scrollTop = y; }
