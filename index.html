@@ -578,7 +578,7 @@ html.rcp body{margin:0;touch-action:auto}
 @media (prefers-reduced-motion:reduce){#load3d,.holebar,.hole-name{transition:none!important}#pop>span{animation:none!important}}
 </style>
 <button id="pop" aria-live="polite" hidden><span><span id="popDist"></span><span id="popGrade"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke="rgba(244,238,226,.18)" stroke-width="6"/><circle id="popArc" cx="40" cy="40" r="35" fill="none" stroke-width="6" stroke-linecap="round" pathLength="100"/></svg><span id="popNum" style="position:relative"></span></span></span><b id="popNote" hidden>Free drop</b></button>
-<div id="load3d" role="status">Fiddler&rsquo;s Green<small id="loadMsg">Building the course</small></div>
+<div id="load3d" role="status">Daily Ace<small id="loadMsg">Building the course</small></div>
 <style>
 #dayBtn{position:relative;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}#dayBtn.dot::after{content:"";position:absolute;top:-2px;right:0;width:12px;height:12px;border-radius:50%;background:#ff7a4d;border:2px solid #17211f}
 #sheet3{background:#141e1e!important}#back3:not([hidden])~.hud .chal-pill{display:none}.in3{text-align:center;font-size:1.8rem!important}
@@ -978,7 +978,7 @@ html.rcp body{margin:0;touch-action:auto}
 // Permanent holes. Each date picks a hole, tee, pin, light, wind and wildlife, the same for everyone, from combinations
 // that passed the ace test. To add a hole: give it an entry here, its land below (LANDS) and its scene (SCENES).
 const COURSE = {
-  fiddlers: { name: 'Fiddler\u2019s Green', gen: 75, blurb: 'Desert arch', mark: [2, 247, 31], tees: ['Bluff tee', 'Canyon tee'], easy: ['right', 'front', 'middle'], hard: ['frontleft', 'backleft', 'back'], winds: [[0,0],[2,2],[1,-5],[-6,2],[9,-2]],
+  fiddlers: { name: 'Coyote Perch', gen: 75, blurb: 'Desert arch with a lookout', mark: [2, 247, 31], tees: ['Bluff tee', 'Canyon tee'], easy: ['right', 'front', 'middle'], hard: ['frontleft', 'backleft', 'back'], winds: [[0,0],[2,2],[1,-5],[-6,2],[9,-2]],
     bg: ['#5d86ad', '#e9b28f', '#b9653f'], pool: ['hawks', 'roadrunner', 'sheep'],
     looks: [{light:'gold', bloom:1, life:['hawks','roadrunner']}, {light:'noon', bloom:0, life:['hawks','sheep']}, {light:'dawn', bloom:1, life:['balloons','quail','sheep']}, {light:'moon', bloom:0, life:['coyote','bats']}, {light:'storm', bloom:1, life:['tumble','roadrunner']}, {light:'dusk', bloom:0, life:['coyote','bats','hawks']}] },
   heron: { name: 'Heron Lake', gen: 80, blurb: 'Cabin on the lake', mark: [14, 209, 36], tees: ['Bluff tee', 'Shore tee'], easy: ['right', 'farleft', 'backright'], hard: ['front', 'left', 'back'], winds: [[0,0],[-4,-2],[-3,4],[7,2],[2,-8]],
@@ -1038,6 +1038,8 @@ const Calendar = (() => {
       const used = lastLight.slice(-1), list = holes.map((h, i) => { const d = setup(h, next, i, LEVEL[dow], used); used.push(d.light); return d; }); lastLight = used;
       // New Year's Eve and Day are dressed up and played after dark. Looks only: pin, tee and wind are already settled above
       const md = key(next).slice(5), fest = md === '12-31' ? 'New Year\u2019s Eve' : md === '01-01' ? 'New Year\u2019s Day' : ''; if (fest) for (const d of list){ d.festive = +key(next).slice(0, 4) + (md === '12-31' ? 1 : 0); d.eve = md === '12-31'; d.light = d.eve ? 'moon' : 'dusk'; d.life = d.life.filter(q => q !== 'rain'); if (d.sea) d.sea = Math.min(d.sea, 0.35); }
+      // the first three holes got their big flanking bunkers on Jan 1, 2027. Days before that keep the ones they were played with
+      if (key(next) < '2027-01-01') for (const d of list) d.old = 1;
       memo[key(next)] = { key: key(next), no: Math.round((next - Date.UTC(2026, 9, 17))/DAY) + 1, dow, weekend: wk, title: dow === 5 ? 'Saturday Track' : dow === 6 ? 'Sunday Stroll' : '', word: fest || HARD_WORD[dow], holes: list }; next += DAY; }
     return memo[key(t)]; }
   return { plan, shift: (k, n) => key(at(k) + n*DAY), pretty: (k, long) => new Date(at(k)).toLocaleDateString('en-US', { weekday: long ? 'long' : 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) };
@@ -1700,6 +1702,17 @@ isLand = (x, z) => {
   for (let i=C.BUNKERS.length-1;i>=0;i--){ const p = C.BUNKERS[i].pts; if (p.some(q => !isLand(q[0], q[1]))) C.BUNKERS.splice(i, 1); }
   C.surfaceAt = (x, z) => { if (!isLand(x, z)) return 'water'; const s = was(x, z); if (s === 'sand' && !C.BUNKERS.some(b => Math.hypot(x - b.pts[0][0], z - b.pts[0][1]) < 14)) return 'rough'; return s === 'fairway' || s === 'water' ? 'rough' : s; }; }
 }
+// the first three holes: large flowing bunkers that hug the green. The C.flanked line is what makes extract.mjs carry this block into the checker (angles: 0 right, PI/2 back, PI left, 3PI/2 front)
+if (!Today.hole.old){ C.flanked = true; const S = Math.sin, bow = t => Math.pow(S(Math.PI*Math.min(1, Math.max(0, t))), 0.55);
+  if (Today.hole.hole === 'fiddlers') reBunker([
+    flank(2.25, 4.25, t => 1.25 + 0.05*S(t*9 + 2), t => bow(t)*(6.4 + 2.9*S(t*7.2 + 0.6) + 1.4*S(t*18 + 1))),
+    flank(-0.95, 0.75, t => 1.26 + 0.05*S(t*7 + 1), t => bow(t)*(5.6 + 2.5*S(t*8 + 3.2) + 1.2*S(t*19)))]);
+  if (Today.hole.hole === 'heron') reBunker([
+    flank(-1.15, 0.45, t => 1.24 + 0.03*S(t*7 + 1), t => bow(t)*(3.9 + 1.2*S(t*7.4 + 0.4) + 0.6*S(t*17))),
+    flank(1.2, 2.35, t => 1.26 + 0.04*S(t*7 + 1), t => bow(t)*(4.6 + 1.7*S(t*8 + 3.4) + 0.9*S(t*19)))]);
+  if (Today.hole.hole === 'beacon') reBunker([
+    flank(3.35, 4.65, t => 1.25 + 0.04*S(t*9 + 2), t => bow(t)*(5.6 + 2.0*S(t*6.8 + 0.5) + 1.2*S(t*18 + 1))),
+    flank(-0.55, 1.05, t => 1.27 + 0.05*S(t*7 + 1), t => bow(t)*(5.0 + 2.1*S(t*8 + 3.2) + 1.0*S(t*19)))]); }
 if (Today.hole.hole === 'castle'){
 // Raven Keep's own water: the North Sea down the right, and a burn that winds across in front of the green
 isLand = (x, z) => {
@@ -1978,7 +1991,7 @@ const EG = (() => { const x0 = -80, z0 = -30, st = 0.5, nx = 381, nz = 541, a = 
 return {TEES, PINS, E0, EG, ROCKS}; },
   heron(){
 const WL = -1.1, TEES = [{x:0, z:0, h:17, name:'Bluff tee'}, {x:-42, z:30, h:5, name:'Shore tee'}];
-const PINS = {front:[11.9, 141.0], left:[-11.5, 148.6], farleft:[-17.1, 153.0], right:[18.9, 148.04], backright:[16.9, 158.04], back:[6.9, 163.04]};
+const PINS = {front:[11.9, 141.0], left:[-11, 152.5], farleft:[-17.1, 153.0], right:[18.9, 148.04], backright:[16.9, 158.04], back:[6.9, 163.04]};
 // distance to the water's edge in yards, + on land; the drawn shoreline follows the one the physics uses
 const SG = (() => { const x0 = -110, z0 = -30, st = 0.5, nx = 481, nz = 561, w = new Uint8Array(nx*nz), a = new Float32Array(nx*nz).fill(1e3);
   for (let j=0;j<nz;j++) for (let i=0;i<nx;i++) w[j*nx+i] = inWater(x0 + i*st, z0 + j*st) ? 1 : 0;
@@ -7316,6 +7329,7 @@ function vclump(x, z){ return Math.sin(x*0.21 + 1.3)*Math.sin(z*0.13 + x*0.05) +
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, archMat); m.castShadow = m.receiveShadow = true; scene.add(m);
   let top = -1e9; for (let i=0;i<pos.length;i+=3) if (Math.abs(pos[i] - ax - 2.5) < 2) top = Math.max(top, pos[i+1]);
   const bg = new THREE.IcosahedronGeometry(1, 5), P = bg.attributes.position, f = n1d(311), f2 = n1d(312); for (let i=0;i<P.count;i++){ const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 1 + f(Math.atan2(z, x))*0.10*(1 - y*y) + f2(y*2.4 + x)*0.07, flat = y > 0.55 ? 0.55 + (y - 0.55)*0.55 : y; P.setXYZ(i, x*k*6.6, flat*k*5.4 + x*0.7, z*k*5.6); } bg.computeVertexNormals();
+  { let y = -1e9; for (let i=0;i<pos.length;i+=3) if (Math.abs(pos[i] - ax + 7.2) < 1.6 && Math.abs(pos[i+2] + az) < 3) y = Math.max(y, pos[i+1]); scene.userData.perch = [ax - 7.2, y - 0.15, -az]; }
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.6, 2.4, 14), archMat), bm = new THREE.Mesh(bg, capMat); neck.position.set(ax + 2.5, top + 0.5, -az); bm.position.set(ax + 2.9, top + 5.6, -az); for (const o of [neck, bm]){ o.castShadow = o.receiveShadow = true; scene.add(o); }
 }
 
@@ -7325,6 +7339,7 @@ const life = {}, tick = [], add = (k, o) => { (life[k] ||= new THREE.Group()).ad
 const stretch = (g, from, k, c = 0) => { for (let i=from;i<g.p.length/3;i++) g.p[i*3] = c + (g.p[i*3] - c)*k; }, cnt = g => g.p.length/3;
 const place = (m, x, z, dy = 0) => m.position.set(x, ground(x, z) + dy, -z);
 const flap = ANI.flap;
+{ const m = ANI.animal('coyote'); m.position.set(...scene.userData.perch); m.scale.setScalar(4.2); m.rotation.y = Math.PI + 0.35; scene.add(m); tick.push(ANI.idle(m, 2.3, 0.15, 0.5, 0.35)); }
 for (const i of [0, 1, 2]){ const e = ANI.flyer('hawk', 2.7); add('hawks', e); tick.push(t => { const a = t*0.12*(1 + i*0.15) + i*2.2, r = 24 + i*9; e.position.set(-10 + i*8 + Math.cos(a)*r, 46 + i*5, -(262 + Math.sin(a)*r)); e.rotation.set(0, a, 0.3, 'YXZ'); flap(e, 0.35); }); }
 for (let i=0;i<16;i++){ const e = ANI.flyer('bat', 0.72), a = R()*6, b = R()*6; add('bats', e); tick.push(t => { const x = Math.sin(t*0.7 + a)*20 + Math.sin(t*2.1 + b)*5 + 4, z = 75 + Math.cos(t*0.5 + b)*38; e.position.set(x, 22 + Math.sin(t*1.3 + a)*6 + Math.sin(t*3.7 + b), -z); e.rotation.set(0, Math.atan2(-14*Math.cos(t*0.7 + a) - 10.5*Math.cos(t*2.1 + b), -19*Math.sin(t*0.5 + b)), Math.sin(t*2 + a)*0.5, 'YXZ'); flap(e, Math.sin(t*22 + a)*0.42); }); }
 [[-17, 143, 0.5], [31, 146, 2.7]].forEach(([x, z, ry], i) => { const m = ANI.animal('coyote'); place(m, x, z); m.scale.setScalar(1.9); m.rotation.y = ry; add('coyote', m); tick.push(ANI.idle(m, i*1.7, 0.85, 0.8, 0.75)); });
