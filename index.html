@@ -4667,7 +4667,7 @@ const sfx = (() => {
     if (H.hole === 'alp'){ bed('river', 0.30); song('birds', 0.24); if (!day) bed('crickets', 0.18); if (has('cows') || has('goats')) call('cowbell', 0.13, 3, 9, { first: 2 }); if (has('cows')) call('cow', 0.10, 16, 38); if (has('eagle')) call('eagle', 0.10, 14, 32); call('whistle', 0.12, 32, 70, { first: 12, at: M }); }
     if (H.hole === 'farm'){ bed('trees', 0.07 + mph*0.014); song('songbirds', 0.20); if (!day) bed('crickets', 0.28); if (has('crows')) bed('crows', 0.11, { pan: -0.6 }); if (!day) call('frog', 0.10, 6, 16); if (has('owl') || night) call('owl', 0.20, 10, 26, { first: 5 }); if (day) call('cow', 0.09, 18, 40); if (mph > 1) call('mill', 0.13, 4, 11, { at: M }); }
     if (H.hole === 'gorge'){ bed('fall', 0.95, { at: M, near: 1 }); bed('river', 0.18); song('birds', 0.22); if (!day) bed('crickets', 0.18); if (!day || fog) call('frog', 0.12, 5, 14); if (day && !rough) call('peck', 0.12, 14, 36); if (night) call('owl', 0.16, 14, 32); }
-    if (H.hole === 'snow'){ const s = L === 'snow'; if (has('robins')) song('birds', 0.13); call('church', s ? 0.12 : 0.20, 38, 75, { first: 7, at: M, lp: s ? 1800 : 0 }); if (has('sleigh')) call('sleigh', 0.10, 7, 18, { first: 3 }); if (has('skaters')) call('skate', 0.05, 4, 10, { at: [-52, 158] }); if (night) call('owl', 0.16, 16, 36); }
+    if (H.hole === 'snow'){ const s = L === 'snow'; if (has('robins')) song('birds', 0.13); call('church', s ? 0.12 : 0.20, 38, 75, { first: 7, at: M, lp: s ? 1800 : 0 }); if (has('sleigh')) call('sleigh', 0.10, 7, 18, { first: 3 }); if (night) call('owl', 0.16, 16, 36); }
     if (/-(12-31|01-01)$/.test(Today.key)) bed('fireworks', 0.10, { lp: 1600 });
     return { beds, calls };
   }
