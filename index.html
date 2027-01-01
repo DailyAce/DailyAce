@@ -628,6 +628,7 @@ html.rcp body{margin:0;touch-action:auto}
 #back3.menu4 #sheet3 .m3{margin-top:0}#back3.menu4 .tb3{margin:0 -16px;padding:0 16px 2px}
 @media(prefers-reduced-motion:reduce){#back3.menu4{animation:none}}
 #back3.menu4 .fl3{display:flex;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 16px}#back3.menu4 .fl3 button{flex:0 0 112px;scroll-snap-align:start}
+.pc3{display:grid;justify-items:center;gap:2px;margin:18px 0 4px;text-align:center}.pc3 b{font-size:1.9rem;letter-spacing:-.02em;color:#ffe3a0}.pc3 span{font-size:.86rem;color:rgba(251,246,234,.76)}.hs3{margin-left:7px;font-style:normal;font-size:.72rem;color:rgba(251,246,234,.66);border:1px solid rgba(251,246,234,.28);border-radius:6px;padding:1px 5px}#sheet3 .hn3{margin:0 0 12px;text-align:left}
 
 .edition{display:block!important;font-size:.82rem;letter-spacing:.02em;text-transform:none;opacity:.95}
 #back3{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent 30%,rgba(8,14,16,.5));color:#fbf6ea;font:500 1rem/1.4 "Instrument Sans",system-ui,sans-serif;pointer-events:auto}
@@ -3833,16 +3834,29 @@ const hdr3 = () => ({apikey:D3_API.key, Authorization:`Bearer ${D3_API.key}`, 'C
 async function post3(path, body){ const r = await fetch(D3_API.url + path, {method:'POST', headers:hdr3(), body:JSON.stringify(body)}), j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || r.status), {status:r.status}); return j; }
 const day3 = k => ({day:k, player:pid, holes:Calendar.plan(k).holes.map((_, j) => shotRows(Today.saved(k, j).shots))});
 const whole3 = k => Calendar.plan(k).holes.every((_, j) => Today.saved(k, j)?.done);
+// ---------- the day's field: 30 house players and 500 computer rounds, played ahead of time with the game's own physics (server/field.mjs) ----------
+const field3m = {}, fieldM3 = m => field3m[m] ||= fetch(`field/${m}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { delete field3m[m]; return null; });
+const fieldOf3 = async k => { const F = await fieldM3(k.slice(0, 7)), d = F?.days[k]; return d ? {f:d.f, h:d.h.map((r, i) => ({tag:F.names[i], house:true, strokes:r[0], avg:r[1], tee:r[2], putt:r[3], shot:r[4], ud:r[5], word:word5(r[0], k)}))} : null; };
+const word5 = (s, k) => { if (Calendar.plan(k).weekend){ const t = s - 9; return t === 0 ? 'Even' : t < 0 ? `${-t} under` : `${t} over`; } return s >= 7 ? 'Picked up' : WORDS[s]; };
+const beat3 = (F, m) => { if (!F || !m) return 0; const v = m.strokes*100 + 100 - m.avg; return Math.min(99, Math.round(F.f.filter(x => x > v).length/F.f.length*100)); };   // share of the computer rounds this one beats
+const pct3 = (F, m) => { const p = beat3(F, m); return p < 10 ? '' : `<div class="pc3"><b>Better than ${p}%</b><span>of 500 computer rounds on this setup</span></div>`; };
+async function mix3(b, k){   // puts the house players on a board that came from the server
+  const F = await fieldOf3(k); if (!F) return b; const up = (a, c) => a.strokes < c.strokes || (a.strokes === c.strokes && +a.avg > +c.avg), n = r => F.h.filter(h => up(h, r)).length;
+  const real = b.top.map(r => ({...r, rank:r.rank + n(r)})), house = F.h.map(h => ({...h, rank:1 + n(h) + b.top.filter(r => up(r, h)).length}));
+  const top = (key, mine, get, low) => { const h = F.h.filter(x => x[get] != null).sort((x, y) => low ? x[get] - y[get] : y[get] - x[get])[0]; return !h ? mine : !mine || (low ? h[get] < mine[key] : h[get] > mine[key]) ? {tag:h.tag, [key]:h[get], house:true} : mine; };
+  return {...b, F, total:b.total + F.h.length, top:[...real, ...house].sort((x, y) => x.rank - y.rank || !!x.house - !!y.house).slice(0, 20), me:b.me && b.me.rank ? {...b.me, rank:b.me.rank + n(b.me)} : b.me,
+    closest:top('ft', b.closest, 'tee', true), longest:top('ft', b.longest, 'putt'), shot:top('grade', b.shot, 'shot'), updown:top('ft', b.updown, 'ud')}; }
+const hs3 = r => r.house ? '<em class="hs3">house</em>' : '';
 let sent3 = null, open3 = false;
 function sync3(){   // send today's round once it's finished; ask again only if that failed
   const k = Today.real(); return sent3 || (sent3 = (Today.store.get('da3d:sent:' + k, 0) ? post3('/rest/v1/rpc/d3_board', {p_day:k, p_player:pid}).then(b => b.me ? b : post3('/functions/v1/submit-3d', day3(k))) : post3('/functions/v1/submit-3d', day3(k)))
     .then(b => { Today.store.set('da3d:sent:' + k, 1); return b; }).catch(e => { sent3 = null; throw e; })); }
-function row3(t){ return `<li${t.me ? ' class="me3"' : ''}><i>${t.rank}</i><span>${esc3(t.tag)}</span><span>${esc3(t.word)}</span><b style="color:${hue3(+t.avg)}">${Math.round(t.avg)}</b></li>`; }
+function row3(t){ return `<li${t.me ? ' class="me3"' : ''}><i>${t.rank}</i><span>${esc3(t.tag)}${hs3(t)}</span><span>${esc3(t.word)}</span><b style="color:${hue3(+t.avg)}">${Math.round(t.avg)}</b></li>`; }
 function drawBoard3(b){
   const el = $('board3'); if (!el) return; const m = b.me;
   if (!m || m.flagged){ el.innerHTML = `<p class="n3">This round didn't match the replay check, so it isn't ranked.</p>`; return; }
   const list = b.top.slice(0, open3 ? 20 : 3), mine = list.some(t => t.me);
-  el.innerHTML = `<div class="h3b"><b>#${m.rank}</b><span>of ${b.total} today</span></div><ol class="l3">${list.map(row3).join('')}${mine ? '' : `<li class="gap3" aria-hidden="true">···</li>` + row3({...m, tag:m.tag || 'You', me:true})}</ol>`
+  el.innerHTML = `${pct3(b.F, m)}<div class="h3b"><b>#${m.rank}</b><span>of ${b.total} today</span></div><ol class="l3">${list.map(row3).join('')}${mine ? '' : `<li class="gap3" aria-hidden="true">···</li>` + row3({...m, tag:m.tag || 'You', me:true})}</ol>`
     + (b.top.length > 3 ? `<button class="more3" data-b="more">${open3 ? 'Show less' : 'See the top 20'}</button>` : '')
     + (m.tag ? '' : `<form class="tag3"><label for="tag3">Put your name on the board</label><div><input id="tag3" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc3(LS.get('dailyhole:tag', '') || '')}" placeholder="3 to 16 letters or numbers"><button class="b3">Save</button></div><p role="status"></p></form>`);
   el.onclick = e => { if (e.target.dataset.b === 'more'){ open3 = !open3; drawBoard3(b); } };
@@ -3854,7 +3868,7 @@ function drawBoard3(b){
 function board3(){   // only for today's real round, not practice or a day picked in the test calendar
   if (!D3_API.url || practice || Today.key !== Today.real() || !$('board3')) return;
   $('board3').innerHTML = '<p class="n3">Checking your round…</p>';
-  sync3().then(drawBoard3).catch(e => { const el = $('board3'); if (!el) return;
+  sync3().then(b => mix3(b, Today.real())).then(drawBoard3).catch(e => { const el = $('board3'); if (!el) return;
     el.innerHTML = e.status === 422 ? `<p class="n3">This round didn't match the replay check, so it isn't ranked.</p>` : `<p class="n3">Couldn't reach the leaderboard. Your round is saved on this phone.</p><button class="more3">Try again</button>`; const t = el.querySelector('button'); if (t) t.onclick = board3; });
 }
 if (D3_API.url){ const y = Calendar.shift(Today.real(), -1);   // a round finished offline yesterday still counts today
@@ -6994,6 +7008,8 @@ function aces3(P = null){ const L = new Map(), put = a => { const k = `${a.no ? 
   (P.aces || []).forEach(put); return [...L.values()].map(a => ({...a, info:aceInfo(a)})).filter(a => a.info).sort((a, b) => a.day < b.day ? 1 : -1); }
 const factsOf = a => [...a.info.facts.filter(Boolean), a.club && ['Shot', `${CLUB3(a.club)}${a.yds ? `, ${Math.round(a.yds)} yds` : ''}`], ['Date', pretty3(a.day)]].filter(Boolean);
 const facts3 = a => `<dl class="fx3">${factsOf(a).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc3(v)}</dd></div>`).join('')}</dl>`;
+async function house3(tag){ const T = Today.real(), rounds = []; let on = false; for (let y = 2027, m = 1; ; m++){ if (m > 12){ m = 1; y++; } const k = `${y}-${String(m).padStart(2, '0')}`; if (k > T.slice(0, 7)) break; const F = await fieldM3(k), i = F ? F.names.indexOf(tag) : -1; if (i < 0) continue; on = true; for (const d of Object.keys(F.days).filter(d => d <= T).sort()){ const r = F.days[d].h[i]; rounds.push({day:d, no:null, strokes:r[0], avg:r[1], word:word5(r[0], d), tee:r[2], putt:r[3]}); } }
+  return on ? {tag, rounds, aces:rounds.filter(r => r.strokes === 1).map(r => ({day:r.day, no:null, i:0, club:null, yds:null}))} : null; }
 const ORDER = Object.keys(COURSE).sort((a, b) => (COURSE[a].from || '') < (COURSE[b].from || '') ? -1 : (COURSE[a].from || '') > (COURSE[b].from || '') ? 1 : 0);   // in the order they open
 function shelf3(list, mine){ const by = {}; list.forEach(a => (by[a.info.hole] ||= []).push(a)); const T = Today.real(), keys = ORDER.concat(by.original ? ['original'] : []);
   return `<div class="fl3" tabindex="0" role="group" aria-label="Flags">${keys.filter(k => mine || by[k]).sort((a, b) => !!by[b] - !!by[a]).map(k => { const got = by[k], nm = k === 'original' ? 'Original course' : COURSE[k].name, soon = !got && COURSE[k] && COURSE[k].from > T; return `<button data-m="flag" data-k="${k}"${got ? '' : ' class="lk3"'}><img src="${FLAG3.pic(k, !got)}" alt="" width="120" height="90"><b>${esc3(nm)}</b><i>${got ? (got.length > 1 ? `${got.length} aces` : pretty3(got[0].day)) : soon ? `Opens ${pretty3(COURSE[k].from)}` : 'Ace it to win it'}</i></button>`; }).join('')}</div>`; }
@@ -7028,7 +7044,7 @@ function won3(r){ const B = id => BADGES.find(b => b.id === id), cnt = badgeCoun
   if (L.length) h += `<button class="nb3" data-m="badges"><span>${L.slice(0, 3).map(([b]) => b.ic).join(' ')}</span><span><b>${L.length === 1 ? esc3(L[0][0].name) : `${L.length} badges`}</b><i>${L.length === 1 ? `${L[0][1]}. ${esc3(L[0][0].desc)}` : L.slice(0, 3).map(([b]) => esc3(b.name)).join(', ') + (L.length > 3 ? ' and more' : '')}</i></span><em aria-hidden="true">›</em></button>`;
   return h; }
 // yesterday's winners: settled the next time you open the game. Needs someone to beat.
-async function wins3(){ const y = Calendar.shift(Today.real(), -1), k = 'da3d:wins:' + y; if (!API3 || y < '2026-12-30' || LS.get(k, null)) return; const b = await rpc3('d3_board', {p_day:y, p_player:pid}); const won = b.total < 2 || !b.me ? [] : [b.me.rank === 1 && 'w_ace', b.closest?.me && 'w_pin', b.longest?.me && 'w_lag', b.updown?.me && 'w_ud', b.shot?.me && 'w_top'].filter(Boolean);
+async function wins3(){ const y = Calendar.shift(Today.real(), -1), k = 'da3d:wins:' + y; if (!API3 || y < '2026-12-30' || LS.get(k, null)) return; const b = await mix3(await rpc3('d3_board', {p_day:y, p_player:pid}), y); const won = b.total < 2 || !b.me ? [] : [b.me.rank === 1 && 'w_ace', b.closest?.me && 'w_pin', b.longest?.me && 'w_lag', b.updown?.me && 'w_ud', b.shot?.me && 'w_top'].filter(Boolean);
   const own = LS.get('dailyhole:badges', {}), cnt = badgeCounts(); won.forEach(id => { cnt[id] = own[id] ? (cnt[id] || 1) + 1 : 1; own[id] ||= y; }); LS.set('dailyhole:badges', own); LS.set('dailyhole:bcount', cnt); LS.set(k, won); if (won.length){ LS.set('da3d:dot', 1); dot3(); } }
 const dot3 = () => $('dayBtn').classList.toggle('dot', !!LS.get('da3d:dot', 0));
 
@@ -7066,11 +7082,11 @@ const PAGES = {
     const lg = LS.get('dailyhole:leagues', []), T = Today.real(), y = Calendar.shift(T, -1), tabs = [['today', 'Today'], ...(y >= '2026-12-30' ? [['yday', 'Yesterday']] : []), ...lg.map(l => [l.id, l.name])], me = tok3;
     const P = Calendar.plan(scope === 'yday' ? y : T), shell = body => openSheet(head4('Board') + `<div class="tb3">${tabs.map(([k, n]) => `<button data-m="board" data-k="${k}" aria-pressed="${k === scope}">${esc3(n)}</button>`).join('')}<button data-m="leagues">${lg.length ? 'Leagues' : '+ League'}</button></div>` + (scope === 'today' || scope === 'yday' ? `<div class="bn4">${pic4(P.holes[0].hole)}<span class="tx4"><b>${esc3(P.weekend ? P.title : P.holes[0].name)}</b><i>${P.weekend ? 'Three holes, par 9' : `${esc3(COURSE[P.holes[0].hole].tees[P.holes[0].tee])} · ${PIN_WORD[P.holes[0].pin]}`}</i></span></div>` : '') + body);
     if (!API3){ shell('<p class="n3">The leaderboard only runs on the live page.</p>'); return; } shell('<p class="n3">Loading…</p>');
-    const line = (r, l3 = r.word) => `<li${r.me ? ' class="me3"' : ''}><i>${r.rank}</i><button data-m="player" data-k="${esc3(r.tag)}">${esc3(r.tag)}</button><span>${esc3(l3)}</span><b style="color:${hue3(+r.avg)}">${Math.round(r.avg)}</b></li>`;
-    try { if (scope === 'today' || scope === 'yday'){ const b = await rpc3('d3_board', {p_day:scope === 'today' ? T : y, p_player:pid}); if (me !== tok3) return;
+    const line = (r, l3 = r.word) => `<li${r.me ? ' class="me3"' : ''}><i>${r.rank}</i><button data-m="player" data-k="${esc3(r.tag)}">${esc3(r.tag)}${hs3(r)}</button><span>${esc3(l3)}</span><b style="color:${hue3(+r.avg)}">${Math.round(r.avg)}</b></li>`;
+    try { if (scope === 'today' || scope === 'yday'){ const b = await mix3(await rpc3('d3_board', {p_day:scope === 'today' ? T : y, p_player:pid}), scope === 'today' ? T : y); if (me !== tok3) return;
         let A = [b.closest && ['Closest tee shot', b.closest.tag, ft3(b.closest.ft)], b.longest && ['Longest putt', b.longest.tag, ft3(b.longest.ft)], b.shot && ['Best shot', b.shot.tag, `Grade ${Math.round(b.shot.grade)}`], b.updown && ['Best up and down', b.updown.tag, `From ${ft3(b.updown.ft)}`]].filter(Boolean); if (A.length%2) A.pop();
         const out = b.me && b.me.rank && !b.top.some(t => t.me) ? '<li class="gap3" aria-hidden="true">···</li>' + line({...b.me, tag:b.me.tag || 'You', me:true}) : '';
-        shell(b.total ? `<ol class="l3 lb3">${b.top.map(r => line(r)).join('')}${out}</ol>${A.length ? `<div class="aw3">${A.map(([l, t, v]) => `<div><span>${l}</span><b>${esc3(v)}</b><i>${esc3(t)}</i></div>`).join('')}</div>` : ''}<p class="n3">Fewest strokes wins. Grade breaks ties.</p>` : `<p class="n3">${scope === 'today' ? 'Nobody has finished today’s hole yet.' : 'Nobody played yesterday.'}</p>`); return; }
+        shell(b.total ? `${pct3(b.F, b.me)}<ol class="l3 lb3">${b.top.map(r => line(r)).join('')}${out}</ol>${A.length ? `<div class="aw3">${A.map(([l, t, v]) => `<div><span>${l}</span><b>${esc3(v)}</b><i>${esc3(t)}</i></div>`).join('')}</div>` : ''}<p class="n3">Fewest strokes wins. Grade breaks ties.${b.F ? '<br>House players are run by the game.' : ''}</p>` : `<p class="n3">${scope === 'today' ? 'Nobody has finished today’s hole yet.' : 'Nobody played yesterday.'}</p>`); return; }
       const b = await rpc3('d3_league', {p_league:scope, p_player:pid, p_day:T}); if (me !== tok3) return; if (!b.ok){ shell(`<p class="n3">${esc3(b.reason)}</p>`); return; }
       shell(sec3('Today') + (b.today.length ? `<ol class="l3 lb3">${b.today.map(r => line(r)).join('')}</ol>` : '<p>Nobody has played yet today.</p>') + (b.week.length ? sec3('This week') + `<ol class="l3 lb3">${b.week.map(r => line(r, `${r.rounds} rd, ${+r.to_par === 0 ? 'even' : (r.to_par > 0 ? '+' : '−') + Math.abs(r.to_par).toFixed(1)}`)).join('')}</ol>` : '') + sec3(`${b.members} ${b.members === 1 ? 'member' : 'members'}`) + `<p>${b.roster.map(r => esc3(r.tag) + (r.owner ? ' (host)' : '')).join(', ')}</p><div class="bs3"><button class="b3" data-m="invite" data-k="${b.code}" data-n="${esc3(b.name)}">Invite a friend</button></div>`);
     } catch(e){ if (me === tok3) shell('<p class="n3">Couldn’t reach the leaderboard. Try again in a minute.</p>'); } },
@@ -7082,7 +7098,7 @@ const PAGES = {
         + (Object.keys(plays).length ? sec3('Hole by hole') + `<ul class="rc3">${Object.entries(plays).map(([h, q]) => `<li class="th4">${pic4(h)}<span>${esc3(COURSE[h].name)}<i>${q.n} ${q.n === 1 ? 'round' : 'rounds'}, best ${esc3((WORDS[q.s] || q.s + ' strokes').toLowerCase())}</i></span><b style="color:${hue3(q.v)}">${q.v}</b></li>`).join('')}</ul>` : '')
         + (R.length ? sec3('Every round') + `<ul class="rc3">${[...R].reverse().slice(0, more3 ? 999 : 8).map(r => `<li><span>${esc3(nameOf3(r))}<i>${pretty3(r.day)}, ${esc3(wordOf(r.word).toLowerCase())}</i></span><b style="color:${hue3(+r.avg)}">${Math.round(r.avg)}</b></li>`).join('')}</ul>${R.length > 8 && !more3 ? '<button class="more3" data-m="more">Show all ' + R.length + '</button>' : ''}` : '')); };
     if (mine){ draw(LS.get(ME3, {})); try { const P = await me3(); if (me === tok3 && API3){ const y = $('sheet3').scrollTop; draw(P); $('sheet3').scrollTop = y; } } catch(e){} return; }
-    openSheet(top3(esc3(tag), 'Loading…', 'board')); try { const P = await rpc3('d3_profile', {p_tag:tag}); if (me !== tok3) return; P ? draw(P) : openSheet(top3(esc3(tag), 'No rounds under that name.', 'board')); } catch(e){ if (me === tok3) openSheet(top3(esc3(tag), 'Couldn’t load this player.', 'board')); } },
+    openSheet(top3(esc3(tag), 'Loading…', 'board')); const hp = await house3(tag); if (me !== tok3) return; if (hp){ draw(hp, '<p class="n3 hn3">House player, run by the game. Plays every day with the same physics as you.</p>'); return; } try { const P = await rpc3('d3_profile', {p_tag:tag}); if (me !== tok3) return; P ? draw(P) : openSheet(top3(esc3(tag), 'No rounds under that name.', 'board')); } catch(e){ if (me === tok3) openSheet(top3(esc3(tag), 'Couldn’t load this player.', 'board')); } },
   badges(){ PAGES.profile(); const e = $('bd4'); if (e) $('sheet3').scrollTop = e.offsetTop - 70; },
   flag(k){ const A = aces3(flagP).filter(a => a.info.hole === k), H = COURSE[k], nm = k === 'original' ? 'Original course' : H.name;
     openSheet(top3(esc3(nm), k === 'original' ? 'Won before the course had permanent holes' : esc3(H.blurb), back3) + `<div class="ace3"><img src="${FLAG3.pic(k, !A.length)}" alt="${esc3(nm)} flag" width="240" height="180"></div>` + (A.length ? A.map((a, n) => (A.length > 1 ? sec3(`Ace ${A.length - n}`) : '') + facts3(a)).join('') : `<p class="n3">${H && H.from > Today.real() ? `This hole opens ${pretty3(H.from)}.` : 'Make a hole in one here, in your round for the day, to win this flag. It records the tee, the pin and the conditions.'}</p>`)); },
